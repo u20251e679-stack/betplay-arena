@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BetPlay Arena | Plataforma Modular de Apuestas Deportivas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Header / Barra Superior -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-extrabold text-slate-950 text-xl shadow-lg shadow-emerald-500/20">
+                    BA
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight text-white leading-none">BetPlay <span class="text-emerald-400">Arena</span></h1>
+                    <p class="text-[11px] text-slate-400">Plataforma Modular de Apuestas Deportivas</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="triggerLiveAlertDemo()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-medium hover:bg-amber-500/20 transition">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    Simular Aviso en Vivo
+                </button>
+                <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 text-xs flex items-center gap-2">
+                    <span class="text-slate-400">Saldo:</span>
+                    <span id="user-balance" class="font-bold text-emerald-400">$1,250.00</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Módulos de Variedad Deportiva (Navegación Compacta por Módulo) -->
+    <nav class="bg-slate-900/50 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Módulos de Variedad Deportiva (Vista Enfocada)</span>
+                <span id="active-module-desc" class="text-xs text-emerald-400 hidden md:inline">Mostrando únicamente: Filtrado Instantáneo de Eventos</span>
+            </div>
+            <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar" id="module-tabs">
+                <button data-target="mod-filtrado" data-desc="Filtrado Instantáneo de Eventos" class="tab-btn active px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-emerald-500 text-slate-950 transition">
+                    1. Filtrado de Eventos
+                </button>
+                <button data-target="mod-personal" data-desc="Selector de Interés Personal" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                    2. Selector Personal
+                </button>
+                <button data-target="mod-jugada-dia" data-desc="Reporte Automático: Jugada del Día" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                    3. Jugada del Día
+                </button>
+                <button data-target="mod-avisos" data-desc="Panel de Avisos y Alertas en Vivo" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                    4. Avisos Deportivos <span id="alert-badge" class="ml-1 px-1.5 py-0.5 text-[10px] bg-rose-500 text-white rounded-full">2</span>
+                </button>
+                <button data-target="mod-equipos" data-desc="Estadísticas Pasadas y Predicciones" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                    5. Mis Equipos
+                </button>
+                <button data-target="mod-calculadora" data-desc="Tabla de Opciones de Juego y Cálculo" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                    6. Tabla de Opciones <span id="slip-count" class="ml-1 px-1.5 py-0.5 text-[10px] bg-emerald-500 text-slate-950 rounded-full font-bold">2</span>
+                </button>
+                <button data-target="mod-seguimiento" data-desc="Seguimiento de Apuesta, Pagos y Cobros" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                    7. Seguimiento y Cobros
+                </button>
+                <button data-target="mod-diccionario" data-desc="Diccionario de Conceptos Deportivos" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                    8. Diccionario
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Notificación Flotante en Vivo (Banner Dinámico) -->
+    <div id="live-toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Contenedor Principal (Solo muestra el módulo activo para ahorrar espacio y evitar ruido visual) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 1: PANEL DE FILTRADO DE EVENTOS DEPORTIVOS         -->
+        <!-- ========================================================= -->
+        <section id="mod-filtrado" class="module-panel space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Panel de Filtrado Instantáneo</h2>
+                        <p class="text-xs text-slate-400">Filtra por deporte, estado o búsqueda en tiempo real en BetPlay Arena. Los resultados se actualizan al instante.</p>
+                    </div>
+                    <button onclick="resetFilters()" class="text-xs text-emerald-400 hover:underline self-start md:self-auto">Limpiar filtros</button>
+                </div>
+
+                <!-- Controles de Filtrado Instantáneo -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Deporte</label>
+                        <select id="filter-sport" oninput="filterEvents()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            <option value="ALL">Todos los deportes</option>
+                            <option value="Fútbol">⚽ Fútbol</option>
+                            <option value="Baloncesto">🏀 Baloncesto</option>
+                            <option value="Tenis">🎾 Tenis</option>
+                            <option value="Béisbol">⚾ Béisbol</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Estado del Evento</label>
+                        <select id="filter-status" oninput="filterEvents()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            <option value="ALL">Todos (En Vivo y Próximos)</option>
+                            <option value="LIVE">🔴 En Vivo Ahora</option>
+                            <option value="UPCOMING">🕒 Próximos Hoy</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Liga / Torneo</label>
+                        <select id="filter-league" oninput="filterEvents()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            <option value="ALL">Todas las ligas</option>
+                            <option value="Champions League">UEFA Champions League</option>
+                            <option value="LaLiga">LaLiga EA Sports</option>
+                            <option value="NBA">NBA</option>
+                            <option value="ATP Masters">ATP Masters 1000</option>
+                            <option value="MLB">MLB</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Búsqueda Rápida</label>
+                        <input type="text" id="filter-search" oninput="filterEvents()" placeholder="Ej: Real Madrid, Lakers..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista Organizada de Eventos Filtrados -->
+            <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Renderizado dinámico por JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 2: SELECTOR DE INTERÉS PERSONAL                    -->
+        <!-- ========================================================= -->
+        <section id="mod-personal" class="module-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Formulario de Parámetros Personales -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <h2 class="text-lg font-bold text-white mb-1">Selector de Interés Personal</h2>
+                    <p class="text-xs text-slate-400 mb-4">Escribe tus datos clave (equipo, jugador estrella, fecha y mercado) para parametrizar tu apuesta óptima.</p>
+                    
+                    <form id="personal-interest-form" onsubmit="savePersonalInterest(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Evento Deportivo / Encuentro</label>
+                            <input type="text" id="pi-event" required placeholder="Ej: Manchester City vs Arsenal" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-slate-300 mb-1">Equipo Favorito</label>
+                                <input type="text" id="pi-team" required placeholder="Ej: Manchester City" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-300 mb-1">Jugador Clave</label>
+                                <input type="text" id="pi-player" required placeholder="Ej: Erling Haaland" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-slate-300 mb-1">Fecha Objetivo</label>
+                                <input type="date" id="pi-date" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-300 mb-1">Tipo de Mercado</label>
+                                <input type="text" id="pi-market" required placeholder="Ej: Gol en cualquier momento" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Notas o Condición Táctica</label>
+                            <input type="text" id="pi-notes" placeholder="Ej: Apostar solo si juega de titular" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                            Guardar Perfil y Optimizar Jugada
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Perfiles Guardados -->
+                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider mb-3">Configuraciones de Interés Activas</h3>
+                    <div id="personal-profiles-list" class="space-y-3">
+                        <!-- Renderizado dinámico -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 3: PANEL DE JUGADA DEL DÍA (REPORTE AUTOMÁTICO)    -->
+        <!-- ========================================================= -->
+        <section id="mod-jugada-dia" class="module-panel hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <h2 class="text-lg font-bold text-white mb-1">Panel de Jugada del Día</h2>
+                <p class="text-xs text-slate-400 mb-4">Ingresa los datos del evento deportivo de tu interés y BetPlay Arena generará automáticamente un reporte completo de todas las jugadas disponibles.</p>
+                
+                <form onsubmit="generateDailyReport(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <input type="text" id="jd-match" required placeholder="Evento (Ej: Barcelona vs Bayern)" class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                    <select id="jd-sport" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        <option value="Fútbol">Fútbol</option>
+                        <option value="Baloncesto">Baloncesto</option>
+                        <option value="Tenis">Tenis</option>
+                    </select>
+                    <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl px-4 py-2.5 text-sm transition">
+                        Generar Reporte
+                    </button>
+                </form>
+            </div>
+
+            <!-- Reporte Automático Generado -->
+            <div id="daily-report-output" class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <!-- Contenido generado automáticamente -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 4: PANEL DE AVISOS DEPORTIVOS Y EN VIVO            -->
+        <!-- ========================================================= -->
+        <section id="mod-avisos" class="module-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <h2 class="text-lg font-bold text-white mb-1">Programar Aviso Deportivo</h2>
+                    <p class="text-xs text-slate-400 mb-4">Define una fecha y margen de anticipación para recibir alertas previas y notificaciones en tiempo real durante el desarrollo en vivo de tu apuesta.</p>
+                    
+                    <form onsubmit="addAlertSchedule(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">Evento o Equipo a Monitorear</label>
+                            <input type="text" id="al-event" required placeholder="Ej: Final Copa Libertadores / Lakers" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs text-slate-300 mb-1">Fecha del Evento</label>
+                                <input type="date" id="al-date" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-300 mb-1">Margen de Aviso</label>
+                                <select id="al-margin" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                                    <option value="15 min antes">15 minutos antes</option>
+                                    <option value="1 hora antes">1 hora antes</option>
+                                    <option value="24 horas antes">24 horas antes</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="checkbox" id="al-live" checked class="rounded bg-slate-950 border-slate-700 text-emerald-500 focus:ring-emerald-500">
+                            <label for="al-live" class="text-xs text-slate-300">Mantener notificaciones activas en vivo (goles, puntos, cambios de cuota)</label>
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition">
+                            Activar Notificación Programada
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider">Avisos Programados y Feed en Vivo</h3>
+                        <span class="text-xs text-emerald-400 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Monitoreo Activo
+                        </span>
+                    </div>
+                    <div id="alerts-list" class="space-y-3">
+                        <!-- Renderizado dinámico -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 5: MIS EQUIPOS (ESTADÍSTICAS Y PREDICCIONES)       -->
+        <!-- ========================================================= -->
+        <section id="mod-equipos" class="module-panel hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Mis Equipos: Rendimiento Histórico y Predicción</h2>
+                        <p class="text-xs text-slate-400">Analiza los resultados de días pasados y la probabilidad proyectada para tu próxima apuesta deportiva.</p>
+                    </div>
+                    <select id="team-selector" onchange="renderTeamStats()" class="bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                        <option value="realmadrid">Real Madrid CF (Fútbol)</option>
+                        <option value="lakers">Los Angeles Lakers (NBA)</option>
+                        <option value="alcaraz">Carlos Alcaraz (ATP Tenis)</option>
+                    </select>
+                </div>
+
+                <div id="team-stats-container">
+                    <!-- Renderizado dinámico -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 6: TABLA DE OPCIONES DE JUEGO Y CÁLCULO            -->
+        <!-- ========================================================= -->
+        <section id="mod-calculadora" class="module-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Tabla Detallada de Opciones Seleccionadas -->
+                <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-white">Tabla de Opciones de Juego</h2>
+                            <p class="text-xs text-slate-400">Desglose transparente de cómo se origina y calcula el precio total de tu apuesta en BetPlay Arena.</p>
+                        </div>
+                        <button onclick="addSampleSelection()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-emerald-400 font-semibold border border-slate-700 transition">
+                            + Agregar Jugada Sugerida
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                                    <th class="py-2.5 px-3">Evento</th>
+                                    <th class="py-2.5 px-3">Selección / Mercado</th>
+                                    <th class="py-2.5 px-3 text-right">Cuota</th>
+                                    <th class="py-2.5 px-3 text-right">Prob. Implícita</th>
+                                    <th class="py-2.5 px-3 text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bet-table-body" class="divide-y divide-slate-800/60 text-sm">
+                                <!-- Renderizado dinámico -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Sugerencias Inteligentes para Asegurar o Potenciar -->
+                    <div class="mt-5 p-4 rounded-xl bg-slate-950 border border-slate-800">
+                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">💡 Sugerencias para Asegurar o Mejorar tu Jugada</h4>
+                        <div id="bet-suggestions" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                            <!-- Renderizado dinámico -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desglose Matemático del Precio Total -->
+                <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-white mb-4">Origen y Cálculo del Total</h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-xs text-slate-400 mb-1">Monto Base a Apostar ($ USD)</label>
+                            <input type="number" id="bet-stake" value="50" min="1" oninput="calculateBetSummary()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-base font-bold text-white focus:border-emerald-500 focus:outline-none">
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 mb-4">
+                            <div>
+                                <span class="text-xs font-semibold text-white block">Seguro de Apuesta (Protect+)</span>
+                                <span class="text-[11px] text-slate-400">Reembolsa el 100% si fallas 1 selección (-10% cuota)</span>
+                            </div>
+                            <input type="checkbox" id="bet-insurance" onchange="calculateBetSummary()" class="w-4 h-4 rounded text-emerald-500 bg-slate-900 border-slate-700">
+                        </div>
+
+                        <div id="calculation-breakdown" class="space-y-2.5 text-xs border-t border-slate-800 pt-4">
+                            <!-- Desglose dinámico -->
+                        </div>
+                    </div>
+
+                    <button onclick="placeCalculatedBet()" class="mt-6 w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg shadow-emerald-500/20">
+                        Confirmar Apuesta y Enviar a Seguimiento
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 7: SEGUIMIENTO DE APUESTA (PAGOS, COBROS Y DUDAS)  -->
+        <!-- ========================================================= -->
+        <section id="mod-seguimiento" class="module-panel hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Tickets Activos y Estado de Cobros -->
+                <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <h2 class="text-lg font-bold text-white mb-1">Seguimiento de Apuestas, Pagos y Cobros</h2>
+                    <p class="text-xs text-slate-400 mb-4">Consulta el estado de liquidación de tus tickets en BetPlay Arena, tiempos de pago y opciones de cobro anticipado (Cash Out).</p>
+                    
+                    <div id="tracking-tickets-list" class="space-y-3">
+                        <!-- Renderizado dinámico -->
+                    </div>
+                </div>
+
+                <!-- Centro de Resolución de Dudas sobre Pagos y Cobros -->
+                <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <h3 class="text-base font-bold text-white mb-1">Asistente de Pagos y Liquidaciones</h3>
+                    <p class="text-xs text-slate-400 mb-4">Resuelve al instante cualquier inquietud sobre cobros, retenciones o eventos suspendidos.</p>
+                    
+                    <div class="space-y-2 mb-4">
+                        <button onclick="answerPaymentFAQ('tiempo')" class="w-full text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition flex justify-between items-center">
+                            <span>⏱️ ¿Cuánto tarda en acreditarse un cobro ganado?</span>
+                            <span class="text-emerald-400">Ver →</span>
+                        </button>
+                        <button onclick="answerPaymentFAQ('cashout')" class="w-full text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition flex justify-between items-center">
+                            <span>💸 ¿Cómo se calcula el Cobro Anticipado (Cash Out)?</span>
+                            <span class="text-emerald-400">Ver →</span>
+                        </button>
+                        <button onclick="answerPaymentFAQ('suspendido')" class="w-full text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition flex justify-between items-center">
+                            <span>🌧️ ¿Qué pasa con mi pago si un partido se suspende?</span>
+                            <span class="text-emerald-400">Ver →</span>
+                        </button>
+                        <button onclick="answerPaymentFAQ('impuestos')" class="w-full text-left p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-200 transition flex justify-between items-center">
+                            <span>🧾 ¿Existen comisiones ocultas al retirar ganancias?</span>
+                            <span class="text-emerald-400">Ver →</span>
+                        </button>
+                    </div>
+
+                    <div id="faq-answer-box" class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-slate-200 leading-relaxed">
+                        Selecciona una pregunta arriba para recibir una respuesta inmediata sobre el estado de tus pagos y cobros en BetPlay Arena.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MÓDULO 8: DICCIONARIO DE CONCEPTOS DEPORTIVOS             -->
+        <!-- ========================================================= -->
+        <section id="mod-diccionario" class="module-panel hidden space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Diccionario de Conceptos Deportivos</h2>
+                        <p class="text-xs text-slate-400">Elimina cualquier duda técnica antes de confirmar tu jugada deportiva.</p>
+                    </div>
+                    <input type="text" id="dict-search" oninput="renderDictionary()" placeholder="Buscar término (Ej: Hándicap, Over/Under, Parlay...)" class="md:w-80 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none">
+                </div>
+
+                <div id="dictionary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Renderizado dinámico -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
